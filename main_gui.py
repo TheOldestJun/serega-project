@@ -7,7 +7,7 @@ from tkinter import simpledialog, messagebox
 
 def process_file(input_file, low_cut, high_cut):
     # ... (вся ваша логика обработки файла) ...
-    output_file = f"accel_filtered_{low_cut}Hz-{high_cut}Hz.xlsx"
+    #output_file = f"accel_filtered_{low_cut}Hz-{high_cut}Hz.xlsx"
     
     try:
         df = pd.read_excel(input_file)
@@ -16,15 +16,7 @@ def process_file(input_file, low_cut, high_cut):
         return
 
     # Ваш код обработки данных
-    time_strings = df['time'].astype(str)
-    time_sec = []
-    for t in time_strings:
-        date_part, time_part = t.split(" ")
-        hh, mm, ss, ms = time_part.split(":")
-        total_seconds = int(hh) * 3600 + int(mm) * 60 + int(ss) + int(ms) / 1000
-        time_sec.append(total_seconds)
-    time_sec = np.array(time_sec)
-    dt = np.median(np.diff(time_sec))
+    dt = 0.005
     fs = 1 / dt
     messagebox.showinfo("Информация", f"Частота дискретизации: {fs:.2f} Гц")
 
@@ -40,8 +32,9 @@ def process_file(input_file, low_cut, high_cut):
         filtered_signal = np.real(ifft(fft_values_filtered))
         df_filtered[axis + '_filtered'] = filtered_signal
 
-    df_filtered.to_excel(output_file, index=False)
-    messagebox.showinfo("Готово", f"Файл сохранен как: {output_file}")
+    #df_filtered.to_excel(output_file, index=False)
+    #messagebox.showinfo("Готово", f"Файл сохранен как: {output_file}")
+    return df_filtered
 
 
 def main():
@@ -56,9 +49,13 @@ def main():
             if low_cut is None: return # Пользователь нажал Отмена
             high_cut = simpledialog.askfloat("Параметры фильтра", "Введите верхнюю границу фильтрации, Гц:")
             if high_cut is None: return # Пользователь нажал Отмена
+
+            output_file = f"accel_filtered_{low_cut}Hz-{high_cut}Hz.xlsx"
+
+            filtered = process_file(input_file, low_cut, high_cut)
+            filtered.to_excel(output_file, index=False)
             
-            process_file(input_file, low_cut, high_cut)
-            
+            messagebox.showinfo("Готово", f"Файл сохранен как: {output_file}")
         except (ValueError, TypeError):
             messagebox.showerror("Ошибка", "Некорректные значения. Пожалуйста, введите числа.")
             

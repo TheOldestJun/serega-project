@@ -19,7 +19,7 @@ df = pd.read_excel(input_file)
 
 # === Обробка даних ===
 
-# Конвертуємо час у секунди від початку
+""" # Конвертуємо час у секунди від початку
 time_strings = df['time'].astype(str)
 time_sec = []
 for t in time_strings:
@@ -27,10 +27,10 @@ for t in time_strings:
     ss, ms = ss_ms.split(",")
     total_seconds = int(hh) * 3600 + int(mm) * 60 + int(ss) + int(ms) / 1000
     time_sec.append(total_seconds)
-time_sec = np.array(time_sec)
+time_sec = np.array(time_sec) """
 
 # Частота дискретизації
-dt = np.median(np.diff(time_sec))
+dt = 0.005
 fs = 1 / dt
 print(f"Частота дискретизації: {fs:.2f} Гц")
 
@@ -55,9 +55,5 @@ for axis in ['AccX(g)', 'AccY(g)', 'AccZ(g)']:
     df_filtered[axis + '_filtered'] = filtered_signal
 
 # === Збереження результату ===
-    df_filtered.to_excel(output_file, index=False)
-    print(f"Файл збережено як: {output_file}")
-else:
-    # Если файл не был передан (например, если вы просто запустили exe)
-    print("Пожалуйста, перетяните файл на значок программы для обработки.")
-    input("Нажмите Enter для выхода...")
+df_filtered.to_excel(output_file, index=False)
+print(f"Файл збережено як: {output_file}")
